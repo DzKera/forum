@@ -1,4 +1,6 @@
+import 'dotenv/config';
 import { DataSourceOptions } from 'typeorm';
+import { User } from '../auth/entities/auth.entity.js';
 
 export const dbOptions = (): DataSourceOptions => ({
   type: 'mysql',
@@ -9,7 +11,7 @@ export const dbOptions = (): DataSourceOptions => ({
   database: process.env.DB_NAME,
   charset: 'utf8',
   timezone: 'Z',
-  entities: [],
+  entities: [User],
   synchronize: true,
   logging: false,
 });
