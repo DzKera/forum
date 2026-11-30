@@ -11,7 +11,9 @@ import type { Response } from 'express';
 import { AuthGuard } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 import { setAccessCookie } from './cookie/cookies.js';
+import { CurrentUser } from './decorators/current-user.js';
 import { CredentialsDto } from './dto/create-auth.dto.js';
+import type { PublicUser } from './entities/auth.entity.js';
 
 @Controller('auth')
 export class AuthController {
@@ -37,7 +39,7 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(AuthGuard)
-  me() {
-    return 'user';
+  me(@CurrentUser() user: PublicUser) {
+    return user;
   }
 }

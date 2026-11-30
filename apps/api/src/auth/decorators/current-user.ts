@@ -1,0 +1,8 @@
+import { createParamDecorator, ExecutionContext } from '@nestjs/common';
+import { AuthRequest } from '../auth.guard.js';
+
+export const CurrentUser = createParamDecorator(
+  (_: unknown, context: ExecutionContext) => {
+    return context.switchToHttp().getRequest<AuthRequest>().user;
+  },
+);
