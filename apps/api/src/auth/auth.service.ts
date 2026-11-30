@@ -67,4 +67,29 @@ export class AuthService {
       accessToken: await this.jwt.signAsync({ sub: user.id }),
     };
   }
+
+  async verifyAccess(token: string) {
+    let payload: { sub?: unknown };
+
+    try {
+      payload = await this.jwt.verifyAsync(token, {
+        algorithms: ['HS256'],
+        issuer: 'api',
+        audience: 'web',
+      });
+    } catch {
+      throw new UnauthorizedException('Sign in to account');
+    }
+
+    if (typeof payload.sub !== 'string')
+      throw new UnauthorizedException('Sign in to account');
+
+    const user = await this.userRepository.findOne({
+      where: { id: payload.sub },
+    });
+
+    if (!user) throw new UnauthorizedException('Sign in to account');
+
+    return publicUser(user);
+  }
 }
