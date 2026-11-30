@@ -1,26 +1,18 @@
 import { Injectable } from '@nestjs/common';
+import { PublicUser } from '../auth/entities/auth.entity.js';
 import { CreateCommentDto } from './dto/create-comment.dto.js';
-import { UpdateCommentDto } from './dto/update-comment.dto.js';
 
 @Injectable()
 export class CommentsService {
-  create(createCommentDto: CreateCommentDto) {
+  create(dto: CreateCommentDto, id: string, user: PublicUser) {
     return 'This action adds a new comment';
   }
 
-  findAll() {
+  findAll(id: string) {
     return `This action returns all comments`;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} comment`;
-  }
-
-  update(id: number, updateCommentDto: UpdateCommentDto) {
-    return `This action updates a #${id} comment`;
-  }
-
-  remove(id: number) {
+  remove(id: string, user: PublicUser) {
     return `This action removes a #${id} comment`;
   }
 }

@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { DataSourceOptions } from 'typeorm';
 import { User } from '../auth/entities/auth.entity.js';
+import { Comment } from '../comments/entities/comment.entity.js';
 import { Post } from '../post/entities/post.entity.js';
 
 export const dbOptions = (): DataSourceOptions => ({
@@ -12,7 +13,7 @@ export const dbOptions = (): DataSourceOptions => ({
   database: process.env.DB_NAME,
   charset: 'utf8',
   timezone: 'Z',
-  entities: [User, Post],
+  entities: [User, Post, Comment],
   synchronize: true,
   logging: false,
 });
