@@ -21,26 +21,26 @@ export class CommentsController {
 
   @Post('posts/:id/comments')
   @UseGuards(AuthGuard)
-  create(
+  async create(
     @Body() dto: CreateCommentDto,
     @Param('id', ParseUUIDPipe) postId: string,
     @CurrentUser() user: PublicUser,
   ) {
-    return this.commentsService.create(dto, postId, user);
+    return await this.commentsService.create(dto, postId, user);
   }
 
   @Get('posts/:id/comments')
-  findAll(@Param('id', ParseUUIDPipe) id: string) {
-    return this.commentsService.findAll(id);
+  async findAll(@Param('id', ParseUUIDPipe) id: string) {
+    return await this.commentsService.findAll(id);
   }
 
   @Delete('comments/:id')
   @UseGuards(AuthGuard)
   @HttpCode(204)
-  remove(
+  async remove(
     @Param('id', ParseUUIDPipe) commentId: string,
     @CurrentUser() user: PublicUser,
   ) {
-    return this.commentsService.remove(commentId, user);
+    return await this.commentsService.remove(commentId, user);
   }
 }
