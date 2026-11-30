@@ -15,7 +15,7 @@ export function Navigation() {
       </Link>
 
       {!initialized ? (
-        <Skeleton.Button active size="small" /> 
+        <Skeleton.Button active size="small" />
       ) : user ? (
         <Flex gap={24} align="center">
           <Typography.Text style={{ color: '#fff' }}>{user.username}</Typography.Text>
