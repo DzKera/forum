@@ -1,10 +1,14 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { unlink } from 'node:fs/promises';
+import path from 'node:path';
+
 import type { PublicUser } from '../auth/entities/auth.entity.js';
 import { CreatePostDto } from './dto/create-post.dto.js';
 import { toPostResponse } from './dto/post-response.dto.js';
@@ -32,34 +36,82 @@ export class PostsService {
       relations: { author: true },
     });
 
-    if (!post) throw new NotFoundException('Пост не найден')
+    if (!post) {
+      throw new NotFoundException('Пост не найден');
+    }
 
     return toPostResponse(post);
   }
 
-  async create(dto: CreatePostDto, user: PublicUser) {
-    const post = await this.postRepository.save(
-      this.postRepository.create({
-        title: dto.title,
-        description: dto.description ?? null,
-        authorId: user.id,
-      }),
-    );
+  private async deleteImage(image: string | null) {
+    if (!image) return;
 
-    return this.findOne(post.id);
+    const filename = path.basename(image);
+    const imagePath = path.resolve(process.cwd(), 'uploads', filename);
+
+    try {
+      await unlink(imagePath);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+        throw error;
+      }
+    }
+  }
+
+  async create(
+    dto: CreatePostDto,
+    user: PublicUser,
+    file?: Express.Multer.File,
+  ) {
+    const description = dto.description?.trim() || null;
+
+    try {
+      if (!description && !file) {
+        throw new BadRequestException('Добавьте описание или изображение');
+      }
+
+      const post = this.postRepository.create({
+        title: dto.title,
+        description,
+        image: file ? `/uploads/${file.filename}` : null,
+        authorId: user.id,
+      });
+
+      const savedPost = await this.postRepository.save(post);
+
+      return this.findOne(savedPost.id);
+    } catch (error) {
+      if (file) {
+        await this.deleteImage(file.filename);
+      }
+
+      throw error;
+    }
   }
 
   async remove(id: string, user: PublicUser) {
     const post = await this.postRepository.findOne({
       where: { id },
-      select: { id: true, authorId: true },
+      select: {
+        id: true,
+        authorId: true,
+        image: true,
+      },
     });
 
-    if (!post) throw new NotFoundException('Пост не найден');
+    if (!post) {
+      throw new NotFoundException('Пост не найден');
+    }
 
-    if (post.authorId !== user.id)
+    if (post.authorId !== user.id) {
       throw new ForbiddenException('Вы можете удалить только свой пост');
+    }
 
-    await this.postRepository.delete({ id, authorId: user.id });
+    await this.postRepository.delete({
+      id,
+      authorId: user.id,
+    });
+
+    await this.deleteImage(post.image);
   }
 }
