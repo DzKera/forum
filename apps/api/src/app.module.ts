@@ -4,8 +4,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { dbOptions } from './db/options.js';
 import { AuthModule } from './auth/auth.module.js';
 import { PostsModule } from './post/post.module.js';
+import { CommentsModule } from './comments/comments.module.js';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import path from 'node:path';
+
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -20,6 +22,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     AuthModule,
     PostsModule,
+    CommentsModule,
   ],
 })
 export class AppModule {}
