@@ -1,4 +1,9 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as argon2 from 'argon2';
 import { Repository } from 'typeorm';
@@ -11,6 +16,8 @@ export class AuthService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+
+    private readonly jwt: JwtService,
   ) {}
 
   async register(dto: CredentialsDto) {
@@ -38,5 +45,26 @@ export class AuthService {
     return publicUser(user);
   }
 
-  async login(user: CredentialsDto) {}
+  async login(dto: CredentialsDto) {
+    const user = await this.userRepository.findOne({
+      where: { username: dto.username },
+      select: {
+        id: true,
+        username: true,
+        passwordHash: true,
+      },
+    });
+
+    if (!user) throw new UnauthorizedException('Invalid username or password');
+
+    const verify = await argon2.verify(user.passwordHash, dto.password);
+
+    if (!verify)
+      throw new UnauthorizedException('Invalid username or password');
+
+    return {
+      user: publicUser(user),
+      accessToken: await this.jwt.signAsync({ sub: user.id }),
+    };
+  }
 }
