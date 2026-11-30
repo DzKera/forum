@@ -28,7 +28,7 @@ export class Post {
 
   @ManyToOne(() => User, { nullable: false, onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'authorId' })
-  author: Relation<User>;
+  author!: Relation<User>;
 
   @CreateDateColumn({ type: 'datetime', precision: 6 })
   createdAt!: Date;

@@ -1,26 +1,65 @@
-import { Injectable } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import type { PublicUser } from '../auth/entities/auth.entity.js';
 import { CreatePostDto } from './dto/create-post.dto.js';
-import { UpdatePostDto } from './dto/update-post.dto.js';
+import { toPostResponse } from './dto/post-response.dto.js';
+import { Post } from './entities/post.entity.js';
 
 @Injectable()
-export class PostService {
-  create(createPostDto: CreatePostDto) {
-    return 'This action adds a new post';
+export class PostsService {
+  constructor(
+    @InjectRepository(Post)
+    private readonly postRepository: Repository<Post>,
+  ) {}
+
+  async findAll() {
+    const posts = await this.postRepository.find({
+      relations: { author: true },
+      order: { createdAt: 'DESC' },
+    });
+
+    return posts.map(toPostResponse);
   }
 
-  findAll() {
-    return `This action returns all post`;
+  async findOne(id: string) {
+    const post = await this.postRepository.findOne({
+      where: { id },
+      relations: { author: true },
+    });
+
+    if (!post) throw new NotFoundException('Пост не найден')
+
+    return toPostResponse(post);
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} post`;
+  async create(dto: CreatePostDto, user: PublicUser) {
+    const post = await this.postRepository.save(
+      this.postRepository.create({
+        title: dto.title,
+        description: dto.description ?? null,
+        authorId: user.id,
+      }),
+    );
+
+    return this.findOne(post.id);
   }
 
-  update(id: number, updatePostDto: UpdatePostDto) {
-    return `This action updates a #${id} post`;
-  }
+  async remove(id: string, user: PublicUser) {
+    const post = await this.postRepository.findOne({
+      where: { id },
+      select: { id: true, authorId: true },
+    });
 
-  remove(id: number) {
-    return `This action removes a #${id} post`;
+    if (!post) throw new NotFoundException('Пост не найден');
+
+    if (post.authorId !== user.id)
+      throw new ForbiddenException('Вы можете удалить только свой пост');
+
+    await this.postRepository.delete({ id, authorId: user.id });
   }
 }
