@@ -65,6 +65,8 @@ export class PostsService {
   ) {
     const description = dto.description?.trim() || null;
 
+    let saved = false;
+
     try {
       if (!description && !file) {
         throw new BadRequestException('Добавьте описание или изображение');
@@ -78,10 +80,11 @@ export class PostsService {
       });
 
       const savedPost = await this.postRepository.save(post);
+      saved = true;
 
       return this.findOne(savedPost.id);
     } catch (error) {
-      if (file) {
+      if (file && !saved) {
         await this.deleteImage(file.filename);
       }
 
