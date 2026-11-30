@@ -3,7 +3,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { dbOptions } from './db/options.js';
 import { AuthModule } from './auth/auth.module.js';
-import { PostModule } from './post/post.module.js';
+import { PostsModule } from './post/post.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -13,7 +13,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       useFactory: () => dbOptions(),
     }),
     AuthModule,
-    PostModule,
+    PostsModule,
   ],
 })
 export class AppModule {}

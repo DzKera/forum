@@ -3,40 +3,45 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
-  Patch,
+  ParseUUIDPipe,
   Post,
+  UseGuards,
 } from '@nestjs/common';
+import { AuthGuard } from '../auth/auth.guard.js';
+import { CurrentUser } from '../auth/decorators/current-user.js';
+import type { PublicUser } from '../auth/entities/auth.entity.js';
 import { CreatePostDto } from './dto/create-post.dto.js';
-import { UpdatePostDto } from './dto/post-response.dto.js';
-import { PostService } from './post.service.js';
+import { PostsService } from './post.service.js';
 
-@Controller('post')
-export class PostController {
-  constructor(private readonly postService: PostService) {}
-
-  @Post()
-  create(@Body() createPostDto: CreatePostDto) {
-    return this.postService.create(createPostDto);
-  }
+@Controller('posts')
+export class PostsController {
+  constructor(private readonly postsService: PostsService) {}
 
   @Get()
   findAll() {
-    return this.postService.findAll();
+    return this.postsService.findAll();
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.postService.findOne(+id);
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
+    return this.postsService.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updatePostDto: UpdatePostDto) {
-    return this.postService.update(+id, updatePostDto);
+  @Post()
+  @UseGuards(AuthGuard)
+  create(@Body() dto: CreatePostDto, @CurrentUser() user: PublicUser) {
+    return this.postsService.create(dto, user);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.postService.remove(+id);
+  @HttpCode(204)
+  @UseGuards(AuthGuard)
+  async remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: PublicUser,
+  ) {
+    await this.postsService.remove(id, user);
   }
 }
