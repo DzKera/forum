@@ -1,5 +1,14 @@
-import { Body, Controller, Get, HttpCode, Post, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import type { Response } from 'express';
+import { AuthGuard } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 import { setAccessCookie } from './cookie/cookies.js';
 import { CredentialsDto } from './dto/create-auth.dto.js';
@@ -27,6 +36,7 @@ export class AuthController {
   }
 
   @Get('me')
+  @UseGuards(AuthGuard)
   me() {
     return 'user';
   }
