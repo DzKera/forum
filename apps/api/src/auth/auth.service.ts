@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as argon2 from 'argon2';
 import { Repository } from 'typeorm';
+import { mysqlError } from '../db/mysql-error.js';
 import { CredentialsDto } from './dto/create-auth.dto.js';
 import { publicUser, User } from './entities/auth.entity.js';
 
@@ -25,6 +26,12 @@ export class AuthService {
     try {
       await this.userRepository.save(user);
     } catch (error) {
+      if (mysqlError(error) === 'ER_DUP_ENTRY')
+        throw new ConflictException({
+          message: 'Username is taken',
+          fields: { username: { username: ['Choose another name'] } },
+        });
+
       throw error;
     }
 
