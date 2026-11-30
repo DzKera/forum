@@ -7,8 +7,11 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { CurrentUser } from '../auth/decorators/current-user.js';
 import type { PublicUser } from '../auth/entities/auth.entity.js';
@@ -31,8 +34,17 @@ export class PostsController {
 
   @Post()
   @UseGuards(AuthGuard)
-  create(@Body() dto: CreatePostDto, @CurrentUser() user: PublicUser) {
-    return this.postsService.create(dto, user);
+  @UseInterceptors(
+    FileInterceptor('image', {
+      dest: './uploads',
+    }),
+  )
+  create(
+    @Body() dto: CreatePostDto,
+    @UploadedFile() file: Express.Multer.File,
+    @CurrentUser() user: PublicUser,
+  ) {
+    return this.postsService.create(dto, user, file);
   }
 
   @Delete(':id')
