@@ -5,7 +5,7 @@ import type { TPost } from '@/src/types/post';
 import { DeleteOutlined } from '@ant-design/icons';
 import { Button, Card, Divider, Flex, Image, Typography } from 'antd';
 
-const { Title, Text, Paragraph } = Typography;
+const { Title, Text } = Typography;
 
 type Props = {
   post: TPost;
