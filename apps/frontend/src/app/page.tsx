@@ -1,10 +1,10 @@
-import { Space } from 'antd';
+import { Flex } from 'antd';
 import Posts from '../components/posts/posts';
 
 export default function Home() {
   return (
-    <Space>
+    <Flex vertical align="center" gap={20}>
       <Posts />
-    </Space>
+    </Flex>
   );
 }

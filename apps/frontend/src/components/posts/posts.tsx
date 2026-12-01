@@ -4,7 +4,9 @@ import { api } from '@/src/lib/api';
 import { getErrorMessage } from '@/src/lib/error';
 import { useAuthStore } from '@/src/store/auth.store';
 import { TPost } from '@/src/types/post';
+import { Alert, Empty, Flex, Spin } from 'antd';
 import { useEffect, useState } from 'react';
+import PostCard from './postCard';
 
 function Posts() {
   const user = useAuthStore((store) => store.user);
@@ -25,13 +27,32 @@ function Posts() {
         console.log(data);
       } catch (error) {
         setError(getErrorMessage(error));
+      } finally {
+        setLoading(false);
       }
     };
 
     getPosts();
   }, []);
 
-  return <></>;
+  if (loading) return <Spin fullscreen />;
+  if (error) return <Alert title={error} type="error" />;
+
+  if (!posts.length) {
+    return <Empty description="Пока нет постов" />;
+  }
+
+  return (
+    <>
+      {posts.length > 0 && (
+        <Flex vertical gap={16} style={{ width: '100%' }}>
+          {posts.map((post) => (
+            <PostCard key={post.id} post={post} />
+          ))}
+        </Flex>
+      )}
+    </>
+  );
 }
 
 export default Posts;
