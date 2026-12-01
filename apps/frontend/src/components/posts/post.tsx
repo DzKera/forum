@@ -6,6 +6,7 @@ import { TPost } from '@/src/types/post';
 import { Alert, Spin } from 'antd';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import PostDetails from './postDetails';
 
 function Post() {
   const { id } = useParams<{ id: string }>();
@@ -43,7 +44,7 @@ function Post() {
   if (error) return <Alert title={error} type="error" />;
   if (!post) return null;
 
-  return <></>;
+  return <PostDetails post={post} onDelete={onDelete} deleting={deleting} />;
 }
 
 export default Post;
