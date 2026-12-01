@@ -6,6 +6,7 @@ import { TPost } from '@/src/types/post';
 import { Alert, Flex, Spin } from 'antd';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import Comments from '../comments/comments';
 import PostDetails from './postDetails';
 
 function Post() {
@@ -65,6 +66,8 @@ function Post() {
       {deleteError && <Alert title={deleteError} type="error" showIcon />}
 
       <PostDetails post={post} onDelete={onDelete} deleting={deleting} />
+
+      <Comments postId={id} />
     </Flex>
   );
 }
