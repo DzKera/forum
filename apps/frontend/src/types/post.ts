@@ -14,5 +14,5 @@ export type TPost = {
 export type CreatePostDto = {
   title: string;
   description?: string;
-  image?: File;
+  image?: any;
 };

@@ -6,7 +6,7 @@ import Title from 'antd/es/typography/Title';
 import Link from 'next/link';
 
 function PostCard({ post }: { post: TPost }) {
-  const image = post.image ? `${process.env.NEXT_PUBLIC_UPLOADS_URL}/${post.image}` : null;
+  const image = post.image ? `${process.env.NEXT_PUBLIC_UPLOADS_URL}${post.image}` : null;
 
   const date = new Date(post.createdAt).toLocaleString('ru-RU');
 
